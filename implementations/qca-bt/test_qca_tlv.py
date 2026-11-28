@@ -16,6 +16,12 @@ kernel-known NVM tags (BD_ADDR 2 / HCI 17 / DEEP_SLEEP 27) plus opaque
 tags kept opaque, truncation + length-mismatch error diagnostics with exit
 status 1, raw-ELF rampatch (msbtfw*.mbn) byte-4..6 reads, the per-chip
 rom_ver name math, fixture determinism, and the JSON/brief CLI contracts.
+
+Also pins the trailer law measured on five real linux-firmware payloads
+(2026-11-28): the patch ``signature`` byte selects a 32-byte trailer that is
+byte-exact SHA-256 of the body up to ``total_size``, or a 256-byte opaque
+high-entropy trailer. And the type-3 record inside a type-4 NVM envelope,
+whose body is a clean tlv_type_nvm stride that btqca.c never reads.
 """
 
 import hashlib
@@ -41,6 +47,10 @@ APNVM_FX = os.path.join(FIX, "apnv10_synthetic.bin")
 MULTI_FX = os.path.join(FIX, "nvm_multi_synthetic.bin")
 TRUNC_FX = os.path.join(FIX, "crbtfw20_truncated.tlv")
 ELF_FX = os.path.join(FIX, "msbtfw11_synthetic.mbn")
+SIG0_FX = os.path.join(FIX, "crbtfw32_sig0.tlv")
+SIG2_FX = os.path.join(FIX, "apbtfw10_sig2.tlv")
+SIG0_BAD_FX = os.path.join(FIX, "crbtfw32_sig0_bad.tlv")
+TYPE3_FX = os.path.join(FIX, "nvm_type3_synthetic.bin")
 
 
 def run_cli(args):
@@ -322,6 +332,127 @@ class TestCliJsonContract(unittest.TestCase):
         self.assertEqual(self.doc["sha256"],
                          hashlib.sha256(open(PATCH_FX, "rb").read())
                          .hexdigest())
+
+
+class TestTrailerLaw(unittest.TestCase):
+    """The measured trailer law: the ``signature`` byte selects the trailer
+    length, and signature 0's trailer is byte-exact SHA-256 of the body up to
+    ``total_size``. Five real linux-firmware payloads agreed 5/5 on the length
+    and 2/2 on the digest (2026-11-28); these tests pin the same behaviour on
+    self-made fixtures."""
+
+    def _parse(self, path):
+        return qca_tlv.parse_file(path)[0]
+
+    def test_signature0_trailer_is_sha256_of_body(self):
+        doc = self._parse(SIG0_FX)
+        t = doc["patch"]["trailer"]
+        self.assertEqual(t["signature_byte"], 0)
+        self.assertEqual(t["length"], 32)
+        self.assertTrue(t["length_matches_law"])
+        self.assertTrue(t["sha256_of_body_matches"])
+        self.assertEqual(t["kind"], "sha256-body")
+        self.assertEqual(t["confidence"], "[F]")
+        with open(SIG0_FX, "rb") as f:
+            data = f.read()
+        length = struct.unpack_from("<I", data, 0)[0] >> 8
+        body = data[4:4 + length]
+        total = struct.unpack_from("<I", body, 0)[0]
+        self.assertEqual(hashlib.sha256(body[:total]).digest(),
+                         body[total:])
+
+    def test_signature2_trailer_is_256_and_not_a_digest(self):
+        doc = self._parse(SIG2_FX)
+        t = doc["patch"]["trailer"]
+        self.assertEqual(t["signature_byte"], 2)
+        self.assertEqual(t["length"], 256)
+        self.assertTrue(t["length_matches_law"])
+        self.assertFalse(t["sha256_of_body_matches"])
+        self.assertEqual(t["kind"], "opaque-high-entropy")
+        self.assertEqual(t["confidence"], "[I]")
+
+    def test_bad_signature0_trailer_refutes_law(self):
+        """A signature-0 file whose trailer is not the digest must report the
+        refutation, not silently pass."""
+        doc = self._parse(SIG0_BAD_FX)
+        t = doc["patch"]["trailer"]
+        self.assertEqual(t["signature_byte"], 0)
+        self.assertEqual(t["length"], 32)
+        self.assertFalse(t["sha256_of_body_matches"])
+        self.assertEqual(t["kind"], "sha256-body-unverified")
+        self.assertEqual(t["confidence"], "[N]")
+        codes = [d["code"] for d in doc["diagnostics"]]
+        self.assertIn("trailer-digest-mismatch", codes)
+
+    def test_trailer_offset_equals_total_size(self):
+        doc = self._parse(SIG0_FX)
+        hdr = doc["patch"]["patch_header"]
+        t = doc["patch"]["trailer"]
+        self.assertEqual(t["offset_in_body"], hdr["total_size"])
+        self.assertEqual(hdr["total_size"], hdr["data_length"] + 24)
+
+    def test_entropy_reported_against_sample_ceiling(self):
+        """A 32-byte sample cannot exceed log2(32)=5.0 bits/byte, so the
+        ceiling must be reported or a short trailer looks 'low entropy'."""
+        doc = self._parse(SIG0_FX)
+        t = doc["patch"]["trailer"]
+        self.assertEqual(t["entropy_ceiling"], 5.0)
+        self.assertLessEqual(t["entropy_bits_per_byte"], 5.0)
+        doc2 = self._parse(SIG2_FX)
+        t2 = doc2["patch"]["trailer"]
+        self.assertEqual(t2["entropy_ceiling"], 8.0)
+        self.assertLessEqual(t2["entropy_bits_per_byte"], 8.0)
+
+    def test_no_trailer_absent_for_exact_sized_patch(self):
+        """The original fixture sets total_size == file size, so there is no
+        trailer and no trailer record."""
+        doc = self._parse(PATCH_FX)
+        self.assertNotIn("trailer", doc["patch"])
+
+    def test_entropy_helper_bounds(self):
+        self.assertEqual(qca_tlv.shannon_entropy(b""), 0.0)
+        self.assertEqual(qca_tlv.shannon_entropy(b"\x00" * 64), 0.0)
+        self.assertEqual(qca_tlv.entropy_ceiling(32), 5.0)
+        self.assertEqual(qca_tlv.entropy_ceiling(256), 8.0)
+        self.assertEqual(qca_tlv.entropy_ceiling(0), 0.0)
+        self.assertAlmostEqual(qca_tlv.shannon_entropy(bytes(range(256))), 8.0)
+
+
+class TestInnerRecords(unittest.TestCase):
+    """A type-4 NVM envelope carries a second record after the type-2 set.
+    btqca.c stops at the first set, so that record is undocumented; where its
+    body is a clean tlv_type_nvm stride the parser reports the tag surface
+    rather than anonymous bytes (measured 3/3 on real payloads, 2026-11-28)."""
+
+    def test_type3_record_decoded_as_tag_stride(self):
+        doc = qca_tlv.parse_file(TYPE3_FX)[0]
+        recs = doc["nvm"]["inner_records"]
+        self.assertEqual(len(recs), 1)
+        r = recs[0]
+        self.assertEqual(r["type"], 3)
+        self.assertTrue(r["closes_exactly"])
+        self.assertEqual(r["consumed_bytes"], r["declared_bytes"])
+        self.assertEqual(r["tag_count"], 3)
+        self.assertEqual([t["tag_id"] for t in r["tags"]], [22, 30, 76])
+        self.assertEqual([t["tag_len"] for t in r["tags"]], [33, 244, 128])
+
+    def test_type3_record_not_read_by_kernel_note(self):
+        doc = qca_tlv.parse_file(TYPE3_FX)[0]
+        r = doc["nvm"]["inner_records"][0]
+        self.assertIn("btqca.c parses the first type-2 set only",
+                      r["kernel_behaviour"])
+
+    def test_no_inner_records_on_single_set_nvm(self):
+        doc = qca_tlv.parse_file(NVM_FX)[0]
+        self.assertNotIn("inner_records", doc["nvm"])
+
+    def test_tag_surfaces_are_separate(self):
+        """The type-3 tag ids must not be merged into the type-2 set."""
+        doc = qca_tlv.parse_file(TYPE3_FX)[0]
+        set_tags = [t["tag_id"] for t in doc["nvm"]["nvm_sets"][0]["tags"]]
+        inner_tags = [t["tag_id"]
+                      for t in doc["nvm"]["inner_records"][0]["tags"]]
+        self.assertEqual(set(set_tags) & set(inner_tags), set())
 
 
 if __name__ == "__main__":

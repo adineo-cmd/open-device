@@ -69,9 +69,16 @@ tlv_type_patch` (24 bytes, btqca.h):
 - **`entry` pairs by generation**: the 2.0 files carry 0x1b0e0 (crbtfw11's
   1.1 variant: 0x1b15c), the 2.1 files carry 0x209e4 — per-generation
 code entry addresses, ap* and cr* agreeing.
-- Every patch file carries a **256-byte tail after `total_size`** (0.4-1.2%
-  zero bytes — content, not padding). Unknown role: attestation/
-  signature/manifest — open item.
+- The bytes after `total_size` are a **trailer whose length is selected by the
+  `signature` byte**, not a fixed 256-byte tail: `signature 0` → 32 B,
+  `signature 2` → 256 B, measured 5/5 on real `linux-firmware` payloads
+  (2026-11-28). The 32-byte form is **byte-exact `SHA-256(body[:total_size])`**
+  (2/2, verifiable with no vendor key); the 256-byte form is high-entropy
+  (7.17-7.18 bits/byte, ceiling 8.0) and is **not** any digest of the body
+  (0/3), so its role stays `[H]` — consistent with an RSA-2048 signature, but
+  unverifiable while the vendor public key is private. Zero-byte fractions are
+  1.17 %, 0.00 %, 0.00 % on the three 256-byte trailers. Full treatment:
+  `research/fleet/qca-bt-trailer.md`.
 - `data_length` bytes after the 24-byte header are the patch stream;
   first bytes of apbtfw10's stream (`f8 b5 5e 48 00 24 00 68 80 47…`)
   are consistent with ARM Thumb (0xb5f8 = push {r2-r7,lr}) — **observed
@@ -121,7 +128,11 @@ consumes set 1 **exactly** (6/6 `exact_close`).
    qca-bt opensource `hci_rome.c` fetch, or a controlled diff between
    rom_build variants (2.0 vs 2.1 of the same family).
 2. `ap*` vs `cr*` chip-family attribution.
-3. The 256-byte patch tails (role unknown).
+3. The trailer after `total_size`. **Partly resolved** (2026-11-28): the
+   32-byte form (`signature 0`) is byte-exact `SHA-256(body[:total_size])` and
+   verifiable; the 256-byte form (`signature 2`) has a known length law and a
+   measured entropy but **no known role**. See
+   `research/fleet/qca-bt-trailer.md`.
 4. NVM tags ≥ 0x0020 naming (would need one Qualcomm-side spec leak —
    none found public; checked 2026-11-16).
 5. The other four fleet files in linux-firmware's qca/ dir are named

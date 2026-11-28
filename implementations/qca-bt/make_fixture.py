@@ -32,6 +32,13 @@ apnv10.bin = 1,243 B):
   fixtures/msbtfw11_synthetic.mbn   raw ELF rampatch (WCN6750 primary path;
                                     NOT TLV-wrapped) — kernel reads bytes
                                     4..6 of the file itself
+  fixtures/crbtfw32_sig0.tlv        signature 0 -> 32-byte trailer that IS
+                                    sha256(body[:total_size]) (measured law)
+  fixtures/apbtfw10_sig2.tlv        signature 2 -> 256-byte opaque trailer
+  fixtures/crbtfw32_sig0_bad.tlv    signature 0 with a NON-digest trailer
+                                    (refutes the law for that file)
+  fixtures/nvm_type3_synthetic.bin  type-4 envelope with a type-3 record that
+                                    is itself a clean tag stride
 """
 
 import hashlib
@@ -49,6 +56,7 @@ ELF_TYPE_PATCH = 3
 TLV_TYPE_MULTI_NVM_ENCLOSING = 4
 PATCH_HDR = struct.Struct("<II BBBB HHHH I")     # 24 bytes, little-endian
 NVM_TAG_HDR = struct.Struct("<HH II")            # 12-byte prefix
+TRAILER_LEN = {0: 32, 2: 256}   # measured law, 2026-11-28
 
 FLEET_SIZES = {                    # from upstream-contribution/blob-database/
     "crbtfw20.tlv": 56180,         # coverage-matrix.csv (md5 16077492…)
@@ -98,6 +106,60 @@ def make_patch(tag, file_size=56180, download_mode=3, product_id=21,
     if truncate:
         body = body[:declared - 40]           # chop 40 bytes off the tail
     return tlv_header(TLV_TYPE_PATCH, declared) + body
+
+
+def make_patch_with_trailer(tag, signature, trailer_bytes, file_size=20000,
+                           download_mode=3, product_id=21, rom_build=0x0200,
+                           patch_version=0x0002, entry=0x0001b0e0):
+    """Patch container carrying the measured trailer law.
+
+    ``signature`` 0 selects a 32-byte trailer that is exactly
+    ``SHA-256(body[:total_size])``; ``signature`` 2 selects a 256-byte
+    opaque high-entropy trailer. Layout (measured on five linux-firmware
+    payloads, 2026-11-28): the type_len length covers header + payload +
+    trailer, while ``total_size`` covers header + payload only, so
+    ``total_size == 24 + data_length`` still holds.
+
+    With ``trailer_bytes=None`` the trailer for that signature is built
+    correctly (a real digest for signature 0, a pseudo-random block for 2).
+    Passing explicit bytes produces the mismatch fixtures.
+    """
+    tag = tag.encode() if isinstance(tag, str) else tag
+    body_len = file_size - 4
+    data_length = body_len - PATCH_HDR.size - (
+        TRAILER_LEN[signature] if trailer_bytes is None else len(trailer_bytes))
+    total_size = PATCH_HDR.size + data_length
+    payload = pattern(data_length, tag)
+    head = PATCH_HDR.pack(total_size, data_length,
+                          1, signature, download_mode, 0,
+                          product_id, rom_build, patch_version, 0, entry)
+    body = head + payload
+    if trailer_bytes is None:
+        if signature == 0:
+            trailer = hashlib.sha256(body[:total_size]).digest()
+        else:
+            trailer = pattern(256, tag + b":trailer")
+    else:
+        trailer = trailer_bytes
+    body += trailer
+    return tlv_header(TLV_TYPE_PATCH, len(body)) + body
+
+
+def make_nvm_multi_with_type3(tag):
+    """Type-4 envelope with a type-2 tag set followed by a type-3 record
+    whose body is itself a clean tlv_type_nvm stride — the shape measured on
+    apnv10.bin / apnv11.bin / crnv21.bin (2026-11-28). btqca.c reads only
+    the first type-2 set, so the type-3 record is undocumented."""
+    tag = tag.encode() if isinstance(tag, str) else tag
+    set2 = tag_record(2, b"\x02\x00\x5e\x10\x00\x00") \
+        + tag_record(17, b"\x80\x0d\x00\x00") \
+        + tag_record(27, b"\x01")
+    set3 = tag_record(22, pattern(33, tag + b":t3a")) \
+        + tag_record(30, pattern(244, tag + b":t3b")) \
+        + tag_record(76, pattern(128, tag + b":t3c"))
+    inner = (tlv_header(TLV_TYPE_NVM, len(set2)) + set2
+             + tlv_header(ELF_TYPE_PATCH, len(set3)) + set3)
+    return tlv_header(TLV_TYPE_MULTI_NVM_ENCLOSING, len(inner)) + inner
 
 
 def tag_record(tag_id, data):
@@ -188,6 +250,18 @@ def main():
         ("nvm_multi_synthetic.bin", make_nvm_multi("nvm-multi-synthetic")),
         ("crbtfw20_truncated.tlv", make_patch("crbtfw20-trunc", truncate=True)),
         ("msbtfw11_synthetic.mbn", make_elf_patch("msbtfw11-synthetic")),
+        ("crbtfw32_sig0.tlv",
+         make_patch_with_trailer("crbtfw32-sig0", 0, None,
+                                 file_size=30000, rom_build=0x0302)),
+        ("apbtfw10_sig2.tlv",
+         make_patch_with_trailer("apbtfw10-sig2", 2, None,
+                                 file_size=30000, rom_build=0x0200)),
+        ("crbtfw32_sig0_bad.tlv",
+         make_patch_with_trailer("crbtfw32-sig0bad", 0,
+                                 pattern(32, b"not-a-digest"),
+                                 file_size=30000)),
+        ("nvm_type3_synthetic.bin",
+         make_nvm_multi_with_type3("nvm-type3-synthetic")),
     ]
     for name, blob in jobs:
         path = os.path.join(FIXTURE_DIR, name)

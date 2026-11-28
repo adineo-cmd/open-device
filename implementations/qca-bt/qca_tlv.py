@@ -117,6 +117,120 @@ assert PATCH_HDR.size == 24
 NVM_TAG_HDR = struct.Struct("<HH II")          # tlv_type_nvm prefix, 12 bytes
 assert NVM_TAG_HDR.size == 12
 
+# ------------------------------------------------------------ trailer law
+# The bytes between the patch header's ``total_size`` and the end of the
+# type_len body are NOT covered by any public description. Measured on five
+# real linux-firmware payloads (2026-11-28), their length is selected by the
+# ``signature`` byte, and one of the two observed forms is a verifiable
+# digest:
+#
+#   signature 0 -> 32-byte trailer == SHA-256(body[:total_size]), byte-exact
+#   signature 2 -> 256-byte trailer, high entropy, not a digest of the body
+#
+# The kernel never reads either: btqca.c mentions ``signature`` in exactly
+# one place, a BT_DBG print (line 346), and transmits the whole file in
+# 243-byte segments. Nothing here is validated by the loader; this is a
+# structural observation, and the digest form is the only form that can be
+# confirmed without a vendor key.
+TRAILER_LAW = {
+    0: {"bytes": 32, "kind": "sha256-body", "confidence": "[F]"},
+    2: {"bytes": 256, "kind": "opaque-high-entropy", "confidence": "[I]"},
+}
+TRAILER_SHA256_BYTES = 32
+TRAILER_LARGE_BYTES = 256
+
+
+def shannon_entropy(data):
+    """Shannon entropy in bits/byte. Reported against the sample-size
+    ceiling log2(min(n, 256)) — a 32-byte sample cannot exceed 5.0 and a
+    256-byte sample cannot exceed 8.0, so an unqualified "high entropy"
+    claim on a short trailer would be misleading."""
+    if not data:
+        return 0.0
+    counts = {}
+    for byte in data:
+        counts[byte] = counts.get(byte, 0) + 1
+    n = float(len(data))
+    total = 0.0
+    for count in counts.values():
+        p = count / n
+        total -= p * math.log2(p)
+    return total
+
+
+def entropy_ceiling(n):
+    """Largest Shannon entropy (bits/byte) observable from n samples."""
+    return math.log2(min(n, 256)) if n else 0.0
+
+
+def analyse_trailer(body, total_size, signature, rep):
+    """Classify the bytes after ``total_size`` in a type-1 patch body.
+
+    ``body`` is the whole type_len body (patch header + payload + trailer).
+    Returns a record, or None when the body does not extend past
+    ``total_size`` at all. Never guesses a role for the opaque form: the
+    vendor public key is not public, so an RSA-2048 shape is recorded as a
+    hypothesis with the exact falsifying test named.
+    """
+    trailer = body[total_size:]
+    if not trailer:
+        return None
+    length = len(trailer)
+    law = TRAILER_LAW.get(signature)
+    rec = {
+        "offset_in_body": total_size,
+        "length": length,
+        "signature_byte": signature,
+        "entropy_bits_per_byte": round(shannon_entropy(trailer), 4),
+        "entropy_ceiling": round(entropy_ceiling(length), 4),
+        "sha1": hashlib.sha1(trailer).hexdigest(),
+        "preview_hex": trailer[:16].hex(),
+        "all_zero": set(trailer) == {0},
+        "all_ff": set(trailer) == {255},
+        "predicted_length_from_signature": law["bytes"] if law else None,
+        "length_matches_law": (law["bytes"] == length) if law else None,
+    }
+    if length == TRAILER_SHA256_BYTES:
+        expected = hashlib.sha256(body[:total_size]).digest()
+        rec["sha256_of_body_matches"] = (expected == trailer)
+        rec["digest_candidate"] = "sha256(body[:total_size])"
+    else:
+        rec["sha256_of_body_matches"] = False
+        rec["digest_candidate"] = None
+    if law is None:
+        rec["kind"] = "unobserved-signature-value"
+        rec["confidence"] = "[U]"
+        rec["note"] = ("signature byte %d is not in the measured set {0, 2}; "
+                       "trailer length law unconfirmed for this file"
+                       % signature)
+    elif law["kind"] == "sha256-body" and rec["sha256_of_body_matches"]:
+        rec["kind"] = "sha256-body"
+        rec["confidence"] = "[F]"
+        rec["note"] = ("trailer is byte-exact SHA-256 of the body up to "
+                       "total_size; verifiable with no vendor key")
+    elif law["kind"] == "sha256-body":
+        rec["kind"] = "sha256-body-unverified"
+        rec["confidence"] = "[N]"
+        rec["note"] = ("signature 0 predicts a SHA-256 of body[:total_size] "
+                       "but the bytes do not match; digest law refuted here")
+        rep.info("trailer-digest-mismatch",
+                 "signature 0 trailer is %d bytes but is not "
+                 "sha256(body[:total_size])" % length)
+    else:
+        rec["kind"] = "opaque-high-entropy"
+        rec["confidence"] = "[I]"
+        rec["note"] = ("%d-byte high-entropy trailer, not a digest of the "
+                       "body; consistent with an asymmetric signature but "
+                       "the vendor public key is not public, so this is "
+                       "unverified. Falsifiable test if a key surfaces: "
+                       "RSA_verify(sha256(body[:total_size]), trailer)"
+                       % length)
+    if law and not rec["length_matches_law"]:
+        rep.info("trailer-length-law-mismatch",
+                 "signature %d predicts a %d-byte trailer; this file has %d"
+                 % (signature, law["bytes"], length))
+    return rec
+
 
 # ---------------------------------------------------------------- diagnostics
 
@@ -244,6 +358,13 @@ def parse_patch(data, rep, path):
         rep.info("total-size-note",
                  "header total_size %d != file size %d; the kernel does not "
                  "validate this field" % (total_size, file_size))
+    # The trailer is the one part of a patch file no public source describes.
+    # Classified by the signature byte; see the trailer-law block above.
+    body_all = data[4:4 + length] if length else data[4:]
+    trailer = analyse_trailer(body_all, total_size, signature, rep)
+    if trailer:
+        rec["trailer"] = trailer
+
     # The type_len length field of a patch container counts header+payload
     # (kernel never validates it), so the true header size is structurally
     # undecidable from the file alone; recorded as a note, not a diagnostic.
@@ -328,6 +449,75 @@ def parse_nvm_tag_set(data, offset, length, rep, set_index):
         tags.append(tag)
         idx += NVM_TAG_HDR.size + tag_len
     return tags, idx
+
+
+def scan_inner_records(data, rec, rep):
+    """Walk the records INSIDE a type-4 envelope body, past the first set.
+
+    The kernel stops at the first type-2 set ("only parse the first set when
+    it has type 2 for now"), so any further record is undocumented. Where one
+    is present and its body is a clean tlv_type_nvm stride, decode it as a tag
+    surface rather than leaving it as anonymous bytes. Returns [] when there
+    is no enclosing header or no further record.
+    """
+    enclosing = rec.get("container", {}).get("type")
+    if enclosing != TLV_TYPE_MULTI_NVM_ENCLOSING:
+        return []
+    if len(data) < 8:
+        return []
+    outer_len = rec["container"].get("length_field") or 0
+    body_start = 4
+    body_end = min(len(data), 4 + outer_len)
+    out = []
+    cursor = body_start
+    seen_first_set = False
+    while cursor + 4 <= body_end and len(out) < 8:
+        inner_type, inner_len = decode_type_len(
+            struct.unpack_from("<I", data, cursor)[0])
+        if inner_len == 0 or cursor + 4 + inner_len > body_end:
+            break
+        body = data[cursor + 4: cursor + 4 + inner_len]
+        if inner_type == TLV_TYPE_NVM and not seen_first_set:
+            seen_first_set = True
+            cursor += 4 + inner_len
+            continue
+        tags = []
+        idx = 0
+        while idx + NVM_TAG_HDR.size <= inner_len:
+            tag_id, tag_len = struct.unpack_from("<HH", data, cursor + 4 + idx)
+            if inner_len < idx + NVM_TAG_HDR.size + tag_len:
+                break
+            payload = data[cursor + 4 + idx + NVM_TAG_HDR.size:
+                           cursor + 4 + idx + NVM_TAG_HDR.size + tag_len]
+            tags.append({
+                "index": len(tags),
+                "tag_id": tag_id,
+                "tag_len": tag_len,
+                "data_sha1": hashlib.sha1(payload).hexdigest(),
+                "data_preview_hex": payload[:16].hex(),
+            })
+            idx += NVM_TAG_HDR.size + tag_len
+        entry = {
+            "offset_in_envelope": cursor - body_start,
+            "type": inner_type,
+            "declared_bytes": inner_len,
+            "consumed_bytes": idx,
+            "closes_exactly": idx == inner_len,
+            "tag_count": len(tags),
+            "tags": tags,
+            "kernel_behaviour": "not read — btqca.c parses the first type-2 "
+                                "set only and ignores the rest",
+        }
+        if inner_type == TLV_TYPE_NVM:
+            entry["note"] = "second type-2 set (multi-set NVM)"
+        elif idx == inner_len and tags:
+            entry["note"] = ("body is a clean tlv_type_nvm stride; tag "
+                             "surface reported, meanings unknown")
+        else:
+            entry["note"] = "body is not a tag stride; kept opaque"
+        out.append(entry)
+        cursor += 4 + inner_len
+    return out
 
 
 def parse_nvm(data, rep, path):
@@ -415,6 +605,15 @@ def parse_nvm(data, rep, path):
                  "%d trailing byte(s) beyond the scanned sets; the kernel "
                  "ignores them (FP6 census observed 903 on evrnv20.bin)"
                  % trailing)
+    # A type-4 envelope carries a SECOND inner record after the type-2 set,
+    # with type 3. btqca.c stops at the first set, so nothing public decodes
+    # it. Measured 2026-11-28 on three real payloads: that record's body is
+    # itself a well-formed tlv_type_nvm stride (12-byte prefix + tag_len),
+    # closing exactly on its declared length 3/3. Reported as a separate
+    # surface because its tag set is largely disjoint from the type-2 set.
+    extra = scan_inner_records(data, rec, rep)
+    if extra:
+        rec["inner_records"] = extra
     rec["nvm_sets"] = sets
     rec["set_count_scanned"] = len(sets)
     fam = annotate_filename(path)

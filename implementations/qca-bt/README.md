@@ -67,10 +67,13 @@ decode into a tested, fleet-scoped tool.
 ## What RE questions the parser enables
 
 1. **Record-boundary analysis** — where the container header ends and the
-   patch payload begins (and whether a fleet file uses the upstream
-   24-byte header or a vendor-extended one; structurally undecidable from
-   the length field alone, flagged `size_note`/[OPEN] until a payload
-   lands). This is the prerequisite boundary for any later payload RE.
+   patch payload begins. **Resolved 2026-11-28 for every file measured:** the
+   upstream 24-byte header decodes correctly on 5/5 real `linux-firmware`
+   payloads and **no vendor extension is needed to explain the file**. The
+   bytes that looked like an extended header are a *trailer* after
+   `total_size`, not a longer header — the two observations were two
+   descriptions of the same bytes. The trailer length is selected by the
+   `signature` byte (0 → 32 B, 2 → 256 B, 5/5).
 2. **Patch-segment coverage** — the documented download loop sends the
    WHOLE file in 243-byte segments over VSC `0xFC00` sub-command `0x1E`;
    the parser computes the exact segment map (e.g. 56,180 B → 232
@@ -99,9 +102,16 @@ NOT attempted here. Specific open items:
 - [OPEN] patch payload semantics (what the hunks patch in the ROM) —
   needs payload RE; payloads are not on this box (md5s only, per
   coverage-matrix.csv).
-- [OPEN] whether the cr/ap fleet files carry 24-byte or vendor-extended
-  patch headers (FP6 census observed 32-byte vendor headers on the
-  sibling msbtfw/evr family).
+- [RESOLVED 2026-11-28] whether the cr/ap fleet files carry 24-byte or
+  vendor-extended patch headers. Measured on 9 real `linux-firmware`
+  payloads: the 24-byte header decodes on **5/5** patch files with
+  `total_size == 24 + data_length` holding 5/5, and no extension is
+  required. The apparent extra bytes are a trailer after `total_size`
+  whose length the `signature` byte selects (0 → 32 B, 2 → 256 B).
+  Two corpus basenames (`apbtfw10.tlv`, `apnv10.bin`) are md5-identical
+  to upstream, so this is measured on fleet bytes. The 32-byte trailer
+  is byte-exact `SHA-256(body[:total_size])` (2/2); the 256-byte one is
+  opaque. See `research/fleet/qca-bt-trailer.md`.
 - [OPEN] NVM tag semantics beyond the kernel's 2/17/27 (tag 1 = version
   string is documented for the Moselle family by the FP6 census; cr/ap
   unknown). ~60 opaque tags per fixture-sized NVM; real crnv20.bin
@@ -158,7 +168,7 @@ enumeration + JSON emission + tests:
 
 ## Test results
 
-`python3 -m unittest -v test_qca_tlv` — **30 tests, all passing** (2026-11-16):
+`python3 -I test_qca_tlv.py` — **41 tests, all passing** (2026-11-28):
 struct sizes vs btqca.h (24-B patch header, 12-B NVM tag prefix), type/
 length decomposition (type low byte / length bits 8..31), full patch-
 header field decode at fleet magnitude (56,180 B → 232×243-B segments,
@@ -166,8 +176,10 @@ last 47 B), single-set + multi-set (type-4) NVM walks with kernel
 first-set-only semantics, kernel-known tag annotations, opaque-tag
 handling, truncation/length-mismatch/unknown-type error paths (exit 1),
 raw-ELF msbtfw path, per-chip rom_ver math (default + WCN3988 + WCN3998
-formulas, u8 truncation modelled), fixture determinism, and the JSON/
-brief CLI contracts. Fixture generation is deterministic (SHA-256 counter
+formulas, u8 truncation modelled), fixture determinism, the trailer law
+(both signatures, the digest match, and the refutation path), the type-3
+inner-record tag surface, and the JSON/brief CLI contracts. Fixture
+generation is deterministic (SHA-256 counter
 stream); regeneration reproduces every fixture byte-for-byte.
 
 Not legal advice, not a replacement implementation: this component
