@@ -102,6 +102,7 @@ work committed, a named delta remains; **NEW** = no committed deliverable.
 | OnePlus_8 / `wifi` | `docs/devices/oneplus/OnePlus_8/wifi.md` (32 rows / 30 payloads; 28 QCA6390 bdwlan ELF32/ARM ET_DYN at 57,932 B + 2 path-duplicated WIFI_BLUETOOTH payloads; 32/32 local identities) | DONE — census + ELF class; TLV decode `[U]` |
 | OnePlus_8 / `cdsp` | `docs/devices/oneplus/OnePlus_8/cdsp.md` (12 rows / 12 payloads; ELF32 QDSP6 (e_machine=164) 13-phdr PIL stem; missing b07/b10/b12 explained by zero-filesz phdrs; 13 SHA-384 slots) | DONE — structure verified; signatures `[U]` |
 | OnePlus_8 / `bt` | `docs/devices/oneplus/OnePlus_8/bt.md` (3 rows / 3 payloads; FAT16 bluetooth.img 454,656 B + 2 FAT-resident htnv*.bin; htbtfw*.tlv indexed under other) | DONE — census + FAT geometry; TLV decode `[U]` |
+| OnePlus_8 / `gpu` | `docs/devices/oneplus/OnePlus_8/gpu.md` (3 rows / 3 payloads; a650_zap.mdt ELF32 QDSP6 despite ELF64 tag; 2 non-ELF microcode files with AUDIO tags) | DONE — ISA correction + hex samples; decode `[U]` |
 | Tensor radio-directory inventory | none | NEW |
 | `tz.img` `seg[10]` entropy 6.64 | `research/fleet/tz-image-cross-device.md` §5 — resolved: dense AArch64 code on SDM845/SM8250, identity-string block on FP6; index is generation-specific | DONE |
 
