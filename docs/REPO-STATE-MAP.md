@@ -96,6 +96,7 @@ work committed, a named delta remains; **NEW** = no committed deliverable.
 | QSEE PSS blocks | `research/fleet/qsee-crossgen.md` | PARTIAL |
 | Xperia_5_V / ADSP (`bm3a68`/`bm3a73`) | `docs/devices/sony/Xperia_5_V/adsp.md` (45 rows / 30 payloads, 16-file byte-identical cluster shared with 7 devices; metadata-only — no payload on disk) | DONE — census + honest negative; container/ISA/interface `[U]` |
 | Xperia_5_V / `other` | `docs/devices/sony/Xperia_5_V/other.md` (14 rows / 13 payloads; 13/14 filenames shared with Xperia_1_V but only 7/14 exact triples; metadata-only) | DONE — census + twin comparison; deep-RE `[U]` |
+| OnePlus_8 / `tz` | `docs/devices/oneplus/OnePlus_8/tz.md` + `implementations/tz-fleet-pil/` (113/113 local payload identities; 12 PIL stems, phdr↔segment 1:1, SHA-384 slot tables at 5 distinct offsets; 10 tests) | DONE — structure verified; signature validity `[U]` |
 | Tensor radio-directory inventory | none | NEW |
 | `tz.img` `seg[10]` entropy 6.64 | `research/fleet/tz-image-cross-device.md` §5 — resolved: dense AArch64 code on SDM845/SM8250, identity-string block on FP6; index is generation-specific | DONE |
 
