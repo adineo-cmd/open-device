@@ -105,6 +105,7 @@ work committed, a named delta remains; **NEW** = no committed deliverable.
 | OnePlus_8 / `gpu` | `docs/devices/oneplus/OnePlus_8/gpu.md` (3 rows / 3 payloads; a650_zap.mdt ELF32 QDSP6 despite ELF64 tag; 2 non-ELF microcode files with AUDIO tags) | DONE — ISA correction + hex samples; decode `[U]` |
 | OnePlus_8 / `modem` | `docs/devices/oneplus/OnePlus_8/modem.md` (9 rows / 6 payloads; 4 path-duplicated FAT files + ipa_fws.mdt ELF32 QDSP6 despite ELF64 tag + 192,278,528 B FAT16 modem.img; 9/9 local) | DONE — census + ISA correction; FAT content `[U]` |
 | OnePlus_8 / `boot` | `docs/devices/oneplus/OnePlus_8/boot.md` (10 rows / 5 local payloads; xbl/aop/qupfw/xbl_config/xbl_cfg ELF identities + 5 honest negatives: abl/boot/recovery/dtbo/vbmeta) | DONE — ELF facts + negatives; signatures `[U]` |
+| OnePlus_8_Pro / `tz` | `docs/devices/oneplus/OnePlus_8_Pro/tz.md` (113 rows, exact OnePlus_8 (filename,size,md5) twins; 113/113 local identities; PIL structure transferred from #1508) | DONE — twin proof; signatures `[U]` |
 | Tensor radio-directory inventory | none | NEW |
 | `tz.img` `seg[10]` entropy 6.64 | `research/fleet/tz-image-cross-device.md` §5 — resolved: dense AArch64 code on SDM845/SM8250, identity-string block on FP6; index is generation-specific | DONE |
 
