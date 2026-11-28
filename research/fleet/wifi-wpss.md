@@ -1042,6 +1042,49 @@ duplicated across eight device rows `[F]`.
 `M` is `upstream-contribution/blob-database/coverage-matrix.csv`. All commands are
 stdlib-only under `python3 -I`.
 
+**Identity guard — run this before §9.5–§9.8 `[F]`.** Several commands below use
+`curl` from `kernel.org`, which has returned *truncated* bodies on this machine
+(`Recv failure: Connection reset by peer`). A short fetch can still be a valid
+ELF/container and silently produce wrong numbers, so re-fetch until size **and**
+md5 match the measured identities. A cgit "Not found" page is ~2.9 KB of HTML and
+can masquerade as a small real file, so the md5 is not optional:
+
+| file | bytes | md5 |
+|---|---:|---|
+| `wpss_sc7280.mbn` | 7,463,728 | `bfb56c9c…` `[N]` |
+| `wpss_qcm6490.mbn` | 7,734,064 | `9f8fe5d3…` `[N]` |
+| `ath10k_WCN3990_hw1.0_board-2.bin` | 893,528 | `420356eb…` `[N]` |
+| `ath11k_WCN6750_hw1.0_board-2.bin` | 927,980 | `da585cfa…` `[N]` |
+| `ath11k_WCN6855_hw2.0_board-2.bin` | 7,479,440 | `2ac84328cf0b69f373817a6faf2a24e4` `[F]` |
+
+The full 32-hex digest is recorded in this document and in the issue comments for
+the WCN6855 container only. The other four survive in the issue comments as **8-hex
+prefixes** and here as those prefixes; their full digests were measured in-session
+but are no longer independently attested after a machine restart, so they are
+marked `[N]` rather than presented as verified constants. All five **byte sizes**
+are attested in the issue comments and are `[F]`.
+
+```sh
+python3 -I -c "
+import hashlib
+ID={'wpss_sc7280.mbn':(7463728,'bfb56c9c'),
+    'wpss_qcm6490.mbn':(7734064,'9f8fe5d3'),
+    'ath10k_WCN3990_hw1.0_board-2.bin':(893528,'420356eb'),
+    'ath11k_WCN6750_hw1.0_board-2.bin':(927980,'da585cfa'),
+    'ath11k_WCN6855_hw2.0_board-2.bin':(7479440,'2ac84328cf0b69f373817a6faf2a24e4')}
+for f,(sz,h) in ID.items():
+    d=open(f,'rb').read()
+    ok=len(d)==sz and hashlib.md5(d).hexdigest().startswith(h)
+    print(f,'OK' if ok else 'RE-FETCH')
+"
+```
+
+The §9.4a script additionally asserts entry counts, so it detects a wrong build
+even when size and md5 are not checked separately. The payload files are **not**
+committed (`.gitignore` excludes `*.mbn`, `*.mdt`, `*.b[0-9][0-9]`, `*.elf`, `*.bin`),
+and `/tmp` fetch directories do not survive a machine restart: every re-fetch
+must pass this guard before any number below is trusted `[F]`.
+
 **9.1 Component split (§1)**
 ```sh
 python3 -I -c "
