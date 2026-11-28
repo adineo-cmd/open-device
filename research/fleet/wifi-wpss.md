@@ -661,7 +661,14 @@ draft claimed `milanf` was on `Moto_G200`/SM8350-AC — that device carries no
 The 16 `.elf.<region>.<ipa|epa>` rows on 4 devices add region tokens `berlin`,
 `berlna`, `dubai` (all `ipa`) and `oberon`, `tundra`, `xpeng` (all `epa`), plus
 `ctwo`/`rtwo` with `india`/`na`/`prc`/`row`/`vzw` sub-regions (all `epa`) — 8 tokens,
-13 `epa` rows and 3 `ipa` rows `[F]`.
+13 `epa` rows and 3 `ipa` rows `[F]`. The count covers names of the exact form
+`bdwlan.elf.<region>[.<subregion>].<ipa|epa>`; a search for the substring `.elf.`
+returns **20 rows on 6 devices**, so the scope matters. The four excluded rows are
+three `bdwlan.elf.xz` (compressed, covered in §3.1) and one
+`bdwlang.elf.tundra.epa` (`g`-family prefix, §3.1) — and that last one is
+**md5-identical** to `bdwlan.elf.tundra.epa` on the same device
+(`10d00255cdc1…`, 60,000 B), so it is a second name for an already-counted body,
+not a 17th region row `[F]`.
 
 ---
 
