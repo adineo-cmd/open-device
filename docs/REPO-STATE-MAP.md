@@ -110,6 +110,7 @@ work committed, a named delta remains; **NEW** = no committed deliverable.
 | OnePlus_8_Pro / `cdsp` | `docs/devices/oneplus/OnePlus_8_Pro/cdsp.md` (12 rows, exact OnePlus_8 twins; 12/12 local identities; QDSP6 13-phdr structure transferred from #1504) | DONE — twin proof; signatures `[U]` |
 | OnePlus_8_Pro / `bt` | `docs/devices/oneplus/OnePlus_8_Pro/bt.md` (3 rows, exact OnePlus_8 twins; 3/3 local identities; FAT16 image + 2 NV files via #1503) | DONE — twin proof; TLV decode `[U]` |
 | OnePlus_8_Pro / `gpu` | `docs/devices/oneplus/OnePlus_8_Pro/gpu.md` (3 rows, exact OnePlus_8 twins; 3/3 local identities; ELF32/QDSP6 zap via #1505) | DONE — twin proof; decode `[U]` |
+| OnePlus_8_Pro / `wifi` | `docs/devices/oneplus/OnePlus_8_Pro/wifi.md` (32 rows, exact OnePlus_8 twins; 32/32 local identities; 28 bdwlan boards via #1509) | DONE — twin proof; TLV decode `[U]` |
 | Tensor radio-directory inventory | none | NEW |
 | `tz.img` `seg[10]` entropy 6.64 | `research/fleet/tz-image-cross-device.md` §5 — resolved: dense AArch64 code on SDM845/SM8250, identity-string block on FP6; index is generation-specific | DONE |
 
