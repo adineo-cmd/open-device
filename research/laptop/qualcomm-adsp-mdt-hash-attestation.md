@@ -93,7 +93,15 @@ All offsets in this section are relative to the start of the hash sibling (`adsp
 | `adsp_dtb` | `SHA-384(adsp_dtb.b00)` | `SHA-384(adsp_dtb.b01)` | slot 2 is zero `[N]` |
 | `cdsp_dtb` | `SHA-384(cdsp_dtb.b00)` | `SHA-384(cdsp_dtb.b01)` | slot 2 is zero `[N]` |
 
-`[F]` `adsp`: 45 of 48 slots match an on-disk `adsp.bNN` segment; exactly 3 slots are all-zero. `[F]` Both dtb families: 2 of 3 slots match, 1 zero slot. `[N]` The hash segment contains no RSA/ECDSA signature over the digest table that could be located by digest matching; verification is external (PAS/TZ), `[U]` for algorithm and key.
+`[F]` `adsp`: 45 of 48 slots match an on-disk `adsp.bNN` segment; exactly 3 slots are all-zero. `[F]` Both dtb families: 2 of 3 slots match, 1 zero slot.
+
+`[F]` **CORRECTION (2026-11-28, issue #833).** An earlier revision of this section claimed `[N]` that "the hash segment contains no RSA/ECDSA signature over the digest table that could be located by digest matching". That was wrong, and it is corrected here rather than left standing. The signature is present and it verifies:
+
+- `u32[0x20] == 104` is the DER signature length and `u32[0x24] == 3360` is the cert-region length.
+- At `0x120 + u32[0x14]` sits a DER `SEQUENCE { INTEGER, INTEGER }` (104 B padded), i.e. **ECDSA P-384**.
+- `openssl dgst -sha384 -verify <leaf-pubkey> -signature <sig> <header(0x120) ++ digest-table>` returns **`Verified OK`** for `adsp`, `adsp_dtb`, `cdsp_dtb` and `modem`. It fails against the table alone and against the header alone.
+
+So the signed message is `header ++ digest table`, the algorithm is ECDSA P-384 over SHA-384, and the 3-cert chain in the 3,360-byte region validates to a Fairphone production root. The tail layout `288-byte header + 48·phnum table + 104-byte signature + 3,360-byte certs` is exactly `3,752 + 48·phnum` bytes, which reproduces `6,056` and `3,896` exactly. Full treatment in `research/fleet/qualcomm-modem-mdt-hash-attestation.md`.
 
 `[F]` Header words beyond the digest-table length are structurally identical across the three families at these offsets: `+0x30` varies (`0x00000004` adsp, `0x00000053` adsp_dtb — `[U]`), `+0x38 == 3`, `+0x40 == 3`, `+0x48 == 1`, `+0x50 == 0x0000a018`, `+0xc8 == 0x00000289`, `+0xcc == 1`, `+0x11c == 0x00155a56`. Meaning `[U]`.
 
