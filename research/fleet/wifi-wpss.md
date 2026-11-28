@@ -1033,7 +1033,7 @@ duplicated across eight device rows `[F]`.
 | no byte-identity upstream ↔ Android board data | `[N]` — payloads absent from this machine |
 | `bdwlan_<plat>_*` maps to a `WCNxxxx` part number | `[N]` — the matrix carries no chip column; the mapping needs the vendor partition |
 | whether `wpss.qdb` is ever read by the loaded firmware | `[N]` — 5 rows on 5 devices in two size classes (515/516 B and 254,139/257,170 B); no format identified; absent from linux-firmware |
-| matrix defect: `Nord_CE3` `soc` carries a leading `U+00FF` byte | `[F]` — 81 rows; fix belongs at the source, recorded not patched |
+| matrix defect: `Nord_CE3` `soc` carries a leading `U+00FF` byte | `[F]` — 81 **in-scope `wpss`** rows; 506 rows across the whole CSV carry it, all on this one device. Fix belongs at the source, recorded not patched |
 
 ---
 
