@@ -128,6 +128,7 @@ work committed, a named delta remains; **NEW** = no committed deliverable.
 | Realme_10_Pro / `bt` | `docs/devices/realme/Realme_10_Pro/bt.md` (12 rows / 1,379,669 B; exact Realme_9_Pro twin; 6 QCA fleet md5s; 0/12 locals) | DONE — twin proof + honest negative; TLV decode `[U]` |
 | Realme_10_Pro / `modem` | `docs/devices/realme/Realme_10_Pro/modem.md` (41 rows / 276,852,253 B; exact Realme_9_Pro twin; 34 split-PIL + 187,011,072 B modem.img + EFS/JSN/IPA; 0/41 locals) | DONE — twin proof + decomposition; bytes `[U]` |
 | Realme_10_Pro / `other` | `docs/devices/realme/Realme_10_Pro/other.md` (200 rows / 236,204,432 B; exact Realme_9_Pro multiset twin; 149 md5, 136/200 local identities, 64 negatives) | DONE — catch-all decomposition; decode `[U]` |
+| Redmi_10S / `adsp` | `docs/devices/xiaomi/Redmi_10S/adsp.md` (0/89 rows; MT6785 Helio G95 — structurally absent Qualcomm ADSP; two DSP-named rows stay under `other`) | DONE — honest absence; no payloads |
 | Tensor radio-directory inventory | none | NEW |
 | `tz.img` `seg[10]` entropy 6.64 | `research/fleet/tz-image-cross-device.md` §5 — resolved: dense AArch64 code on SDM845/SM8250, identity-string block on FP6; index is generation-specific | DONE |
 
