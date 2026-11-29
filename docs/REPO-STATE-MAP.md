@@ -151,6 +151,7 @@ work committed, a named delta remains; **NEW** = no committed deliverable.
 | Redmi_8 / `other` | `docs/devices/xiaomi/Redmi_8/other.md` (0/10 rows; slice fully partitioned into boot 10, no unclassified remainder) | DONE — honest absence; no payloads |
 | Redmi_8 / `wifi` | `docs/devices/xiaomi/Redmi_8/wifi.md` (0/10 rows; boot-only doubled slice; public Mi439 manifest lists 12 cpp_firmware paths but no corpus rows) | DONE — honest absence; external `[S]`; no payloads |
 | Redmi_K60_Pro / `adsp` | `docs/devices/xiaomi/Redmi_K60_Pro/adsp.md` (64 rows / 39,244,274 B; Qualcomm PIL split image: 56 bNN + mdt + dtb quartet + 3 PDR jsn; all MODEM at one path) | DONE — prior-art structure; decode `[U]` |
+| Redmi_K60_Pro / `boot` | `docs/devices/xiaomi/Redmi_K60_Pro/boot.md` (15 rows / 345,812,992 B; 15 md5 at one radio path; boot/init_boot/recovery, DTB, AVB, XBL/AOP/QUPFW/SHRM/UEFI ELFs) | DONE — prior-art containers; decode `[U]` |
 | Tensor radio-directory inventory | none | NEW |
 | `tz.img` `seg[10]` entropy 6.64 | `research/fleet/tz-image-cross-device.md` §5 — resolved: dense AArch64 code on SDM845/SM8250, identity-string block on FP6; index is generation-specific | DONE |
 
