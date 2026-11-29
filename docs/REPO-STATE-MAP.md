@@ -137,6 +137,7 @@ work committed, a named delta remains; **NEW** = no committed deliverable.
 | Redmi_10S / `wifi` | `docs/devices/xiaomi/Redmi_10S/wifi.md` (2 rows / 833,464 B; `wifi-bt-combo` half-set, 2a_1 RAM code + ROM-patch carrier; mt76_connac2 container + KRUG manifest credited; 0/2 locals) | DONE — prior-art container; new bytes `[U]` |
 | Redmi_4A / `adsp` | `docs/devices/xiaomi/Redmi_4A/adsp.md` (0/17 rows; no DSP/MDT-named file; census absence, hardware `[U]`) | DONE — honest absence; no payloads |
 | Redmi_4A / `boot` | `docs/devices/xiaomi/Redmi_4A/boot.md` (3 rows / 54,030,948 B; unique boot.img + recovery.img, 4,708 B unsparse_super_empty shared with Mi8937; non-MiB cohort) | DONE — fleet clusters; header `[U]` |
+| Redmi_4A / `bt` | `docs/devices/xiaomi/Redmi_4A/bt.md` (0/17 rows; no BT-named file; 12 `cpp_firmware` rows tagged WIFI_GPS_BLUETOOTH under `wifi`) | DONE — honest absence; no payloads |
 | Tensor radio-directory inventory | none | NEW |
 | `tz.img` `seg[10]` entropy 6.64 | `research/fleet/tz-image-cross-device.md` §5 — resolved: dense AArch64 code on SDM845/SM8250, identity-string block on FP6; index is generation-specific | DONE |
 
