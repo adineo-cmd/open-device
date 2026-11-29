@@ -116,6 +116,7 @@ work committed, a named delta remains; **NEW** = no committed deliverable.
 | OnePlus_8_Pro / `other` | `docs/devices/oneplus/OnePlus_8_Pro/other.md` (302 rows / 265 md5; 248 shared triples, 21 Pro-specific (13 SLPI + 4 camera + 2 darksight + 2 gfp); 281/302 local identities) | DONE — near-twin catch-all; formats `[U]` |
 | Realme_9_Pro / `cdsp` | `docs/devices/realme/Realme_9_Pro/cdsp.md` (12 rows / 3,061,891 B; exact Realme_10_Pro twin via oscar->luigi rename; 0/12 local payloads — metadata only) | DONE — twin proof + honest negative; structure `[U]` |
 | Realme_9_Pro / `other` | `docs/devices/realme/Realme_9_Pro/other.md` (200 rows / 149 md5 / 236,204,432 B; exact Realme_10_Pro twin via oscar->luigi; 26 md5 clusters / 51 duplicate rows, 79 stems; 136/200 local identities, 64 negatives) | DONE — catch-all decomposition; deep decode `[U]` |
+| Realme_9_Pro / `wifi` | `docs/devices/realme/Realme_9_Pro/wifi.md` (106 rows / 88 md5 / 11,866,683 B; exact Realme_10_Pro twin via oscar->luigi; 78 bdwlan + 26 Ilitek touch + PDR + regdb; 27/106 local identities, 79 negatives) | DONE — twin proof + transferred #1833 decomposition |
 | Tensor radio-directory inventory | none | NEW |
 | `tz.img` `seg[10]` entropy 6.64 | `research/fleet/tz-image-cross-device.md` §5 — resolved: dense AArch64 code on SDM845/SM8250, identity-string block on FP6; index is generation-specific | DONE |
 
