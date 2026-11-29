@@ -96,6 +96,7 @@ work committed, a named delta remains; **NEW** = no committed deliverable.
 | QSEE PSS blocks | `research/fleet/qsee-crossgen.md` | PARTIAL |
 | Xperia_5_V / ADSP (`bm3a68`/`bm3a73`) | `docs/devices/sony/Xperia_5_V/adsp.md` (45 rows / 30 payloads, 16-file byte-identical cluster shared with 7 devices; metadata-only — no payload on disk) | DONE — census + honest negative; container/ISA/interface `[U]` |
 | Xperia_5_V / `other` | `docs/devices/sony/Xperia_5_V/other.md` (14 rows / 13 payloads; 13/14 filenames shared with Xperia_1_V but only 7/14 exact triples; metadata-only) | DONE — census + twin comparison; deep-RE `[U]` |
+| Xperia_10 / `adsp` | `docs/devices/sony/Xperia_10/adsp.md` (verified absent, 0/28 rows; 6 mdt false positives; 5 bm2n-carrying Sony siblings + 25-26-device fleet contrast; 0/28 locals) | DONE — census absence; hardware `[U]` |
 | OnePlus_8 / `tz` | `docs/devices/oneplus/OnePlus_8/tz.md` + `implementations/tz-fleet-pil/` (113/113 local payload identities; 12 PIL stems, phdr↔segment 1:1, SHA-384 slot tables at 5 distinct offsets; 10 tests) | DONE — structure verified; signature validity `[U]` |
 | OnePlus_8 / `other` | `docs/devices/oneplus/OnePlus_8/other.md` (300 rows / 263 md5; 197 modem-image + 44 tp + 43 fastchg; 299/300 local identities; `dsp.img` honest negative) | DONE — catch-all census; touchscreen/VOOC formats `[U]` |
 | OnePlus_8T / `adsp` | `docs/devices/oneplus/OnePlus_8T/adsp.md` (0 corpus rows; same SoC as OnePlus_8/8_Pro with 22 identical ADSP rows each; structural absence, not hardware claim) | DONE — honest negative |
