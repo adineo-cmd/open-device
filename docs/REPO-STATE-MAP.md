@@ -168,6 +168,7 @@ work committed, a named delta remains; **NEW** = no committed deliverable.
 | Redmi_Note_8 / `adsp` | `docs/devices/xiaomi/Redmi_Note_8/adsp.md` (verified absent, 0/28 rows; 4 mdt false positives; 1/28 unrelated GPU local) | DONE — census absence; hardware `[U]` |
 | Redmi_Note_8 / `boot` | `docs/devices/xiaomi/Redmi_Note_8/boot.md` (4 rows / 142,610,432 B / 4 md5; AOSP set minus unsparse_super_empty, vbmeta 4,096 B; 0/4 locals) | DONE — prior-art grammar; decode `[U]` |
 | Redmi_Note_8 / `bt` | `docs/devices/xiaomi/Redmi_Note_8/bt.md` (verified absent, 0/28 rows; BT captured via 12 cpp_firmware WIFI_GPS_BLUETOOTH under wifi; 1/28 unrelated local) | DONE — census absence; hardware `[U]` |
+| Redmi_Note_8 / `cdsp` | `docs/devices/xiaomi/Redmi_Note_8/cdsp.md` (verified absent, 0/28 rows; 4 mdt false positives; vendor lists [S,external] vs corpus gap; 1/28 unrelated local) | DONE — census absence; hardware `[U]` |
 | Tensor radio-directory inventory | none | NEW |
 | `tz.img` `seg[10]` entropy 6.64 | `research/fleet/tz-image-cross-device.md` §5 — resolved: dense AArch64 code on SDM845/SM8250, identity-string block on FP6; index is generation-specific | DONE |
 
