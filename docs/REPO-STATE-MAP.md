@@ -133,6 +133,7 @@ work committed, a named delta remains; **NEW** = no committed deliverable.
 | Redmi_10S / `cdsp` | `docs/devices/xiaomi/Redmi_10S/cdsp.md` (0/89 rows; MT6785 — structurally absent Qualcomm CDSP; six MTK co-processor substitutes stay under `other`) | DONE — honest absence; no payloads |
 | Redmi_10S / `gpu` | `docs/devices/xiaomi/Redmi_10S/gpu.md` (0/89 rows; MT6785 Mali-class — structurally absent Adreno GPU firmware; 12-partition census witness) | DONE — honest absence + grammar-negative scan |
 | Redmi_10S / `modem` | `docs/devices/xiaomi/Redmi_10S/modem.md` (1 row / 60,178,432 B; `md1img.img`, fleet-paired with Poco_12C but not byte-twin; F-31/F-36 MTK ISA credited; 0/1 locals) | DONE — prior-art decomposition; decode `[U]` |
+| Redmi_10S / `other` | `docs/devices/xiaomi/Redmi_10S/other.md` (80 rows / 23,918,468 B; 67 md5; 8 groups — 9 MTK partitions 90.676% of bytes, GT9886 set, Awinic cfg, camera/FM/touch; 0/80 locals) | DONE — census decomposition; format `[U]` |
 | Tensor radio-directory inventory | none | NEW |
 | `tz.img` `seg[10]` entropy 6.64 | `research/fleet/tz-image-cross-device.md` §5 — resolved: dense AArch64 code on SDM845/SM8250, identity-string block on FP6; index is generation-specific | DONE |
 
