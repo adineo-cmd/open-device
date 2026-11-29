@@ -153,6 +153,7 @@ work committed, a named delta remains; **NEW** = no committed deliverable.
 | Redmi_K60_Pro / `adsp` | `docs/devices/xiaomi/Redmi_K60_Pro/adsp.md` (64 rows / 39,244,274 B; Qualcomm PIL split image: 56 bNN + mdt + dtb quartet + 3 PDR jsn; all MODEM at one path) | DONE — prior-art structure; decode `[U]` |
 | Redmi_K60_Pro / `boot` | `docs/devices/xiaomi/Redmi_K60_Pro/boot.md` (15 rows / 345,812,992 B; 15 md5 at one radio path; boot/init_boot/recovery, DTB, AVB, XBL/AOP/QUPFW/SHRM/UEFI ELFs) | DONE — prior-art containers; decode `[U]` |
 | Redmi_K60_Pro / `bt` | `docs/devices/xiaomi/Redmi_K60_Pro/bt.md` (1 row / 1,257,472 B; single radio `bluetooth.img`, no QCA TLV/NVRAM companions; 0/1 locals) | DONE — census row; container `[U]` |
+| Redmi_K60_Pro / `cdsp` | `docs/devices/xiaomi/Redmi_K60_Pro/cdsp.md` (21 rows / 7,022,211 B; PIL split image: 15 bNN (b14 absent) + mdt + dtb quartet + 513-B cdspr.jsn; 0/21 locals) | DONE — prior-art structure; decode `[U]` |
 | Tensor radio-directory inventory | none | NEW |
 | `tz.img` `seg[10]` entropy 6.64 | `research/fleet/tz-image-cross-device.md` §5 — resolved: dense AArch64 code on SDM845/SM8250, identity-string block on FP6; index is generation-specific | DONE |
 
