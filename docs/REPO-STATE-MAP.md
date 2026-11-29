@@ -124,6 +124,7 @@ work committed, a named delta remains; **NEW** = no committed deliverable.
 | Realme_9_Pro / `modem` | `docs/devices/realme/Realme_9_Pro/modem.md` (41 rows / 276,852,253 B; exact Realme_10_Pro twin; 34 split-PIL + 187,011,072 B modem.img + EFS/JSN/IPA; 0/41 locals) | DONE — twin proof + decomposition; bytes `[U]` |
 | Realme_9_Pro / `tz` | `docs/devices/realme/Realme_9_Pro/tz.md` (60 rows / 8,386,604 B; exact Realme_10_Pro twin; 11 stems, no b08; 0/60 locals — modem capture gap) | DONE — transferred #1832 decomposition; ELF `[U]` |
 | Realme_10_Pro / `cdsp` | `docs/devices/realme/Realme_10_Pro/cdsp.md` (12 rows / 3,061,891 B; exact Realme_9_Pro twin; split-PIL stem 0/12 locals — modem capture gap) | DONE — twin proof + honest negative; ELF `[U]` |
+| Realme_10_Pro / `adsp` | `docs/devices/realme/Realme_10_Pro/adsp.md` (44 rows / 26,025,236 B; exact Realme_9_Pro twin; 6 bm2n fleet rows 6/6 local + 38 split-PIL rows 0/38 — capture-scope gap) | DONE — 6/38 split; PIL bytes `[U]` |
 | Tensor radio-directory inventory | none | NEW |
 | `tz.img` `seg[10]` entropy 6.64 | `research/fleet/tz-image-cross-device.md` §5 — resolved: dense AArch64 code on SDM845/SM8250, identity-string block on FP6; index is generation-specific | DONE |
 
