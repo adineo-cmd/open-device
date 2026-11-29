@@ -165,6 +165,7 @@ work committed, a named delta remains; **NEW** = no committed deliverable.
 | Redmi_Note_7_Pro / `modem` | `docs/devices/xiaomi/Redmi_Note_7_Pro/modem.md` (1 row / 7,020 B; IPA firmware MDT header only, no segments/modem.img; vendor lists [S,external]; 0/1 local) | DONE — partial capture; hardware `[U]` |
 | Redmi_Note_7_Pro / `other` | `docs/devices/xiaomi/Redmi_Note_7_Pro/other.md` (1 row / 28,871 B; corpus-unique tas2563_uCDSP.bin amp blob, not ADSP/CDSP; 0/1 local) | DONE — naming only; decode `[U]` |
 | Redmi_Note_7_Pro / `wifi` | `docs/devices/xiaomi/Redmi_Note_7_Pro/wifi.md` (verified absent, 0/10 rows; ginkgo sibling cpp_firmware contrast; vendor lists [S,external]; 1/10 unrelated GPU local) | DONE — census absence; hardware `[U]` |
+| Redmi_Note_8 / `adsp` | `docs/devices/xiaomi/Redmi_Note_8/adsp.md` (verified absent, 0/28 rows; 4 mdt false positives; 1/28 unrelated GPU local) | DONE — census absence; hardware `[U]` |
 | Tensor radio-directory inventory | none | NEW |
 | `tz.img` `seg[10]` entropy 6.64 | `research/fleet/tz-image-cross-device.md` §5 — resolved: dense AArch64 code on SDM845/SM8250, identity-string block on FP6; index is generation-specific | DONE |
 
