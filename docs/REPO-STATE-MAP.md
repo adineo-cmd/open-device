@@ -149,6 +149,7 @@ work committed, a named delta remains; **NEW** = no committed deliverable.
 | Redmi_8 / `gpu` | `docs/devices/xiaomi/Redmi_8/gpu.md` (0/10 rows; boot-only doubled slice, no Adreno grammar; deeper sibling has 3 GPU rows) | DONE — honest absence; no payloads |
 | Redmi_8 / `modem` | `docs/devices/xiaomi/Redmi_8/modem.md` (0/10 rows; boot-only doubled slice, no modem substitute) | DONE — honest absence; no payloads |
 | Redmi_8 / `other` | `docs/devices/xiaomi/Redmi_8/other.md` (0/10 rows; slice fully partitioned into boot 10, no unclassified remainder) | DONE — honest absence; no payloads |
+| Redmi_8 / `wifi` | `docs/devices/xiaomi/Redmi_8/wifi.md` (0/10 rows; boot-only doubled slice; public Mi439 manifest lists 12 cpp_firmware paths but no corpus rows) | DONE — honest absence; external `[S]`; no payloads |
 | Tensor radio-directory inventory | none | NEW |
 | `tz.img` `seg[10]` entropy 6.64 | `research/fleet/tz-image-cross-device.md` §5 — resolved: dense AArch64 code on SDM845/SM8250, identity-string block on FP6; index is generation-specific | DONE |
 
