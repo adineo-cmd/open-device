@@ -157,6 +157,7 @@ work committed, a named delta remains; **NEW** = no committed deliverable.
 | Redmi_K60_Pro / `modem` | `docs/devices/xiaomi/Redmi_K60_Pro/modem.md` (43 rows / 520,701,752 B; 371,535,872-B radio modem.img + 29-segment PIL + ipa_fws + DTB + 2 jsn; 1/43 local md5) | DONE — prior-art structure; decode `[U]` |
 | Redmi_K60_Pro / `other` | `docs/devices/xiaomi/Redmi_K60_Pro/other.md` (324 rows / 197,642,527 B / 259 md5; misc 292 / camera 16 / fingerprint 9 / audio 4 / touch 2 / nfc 1; 2 empty-file placeholders, 0/322 real locals) | DONE — prior-art groups; decode `[U]` |
 | Redmi_K60_Pro / `tz` | `docs/devices/xiaomi/Redmi_K60_Pro/tz.md` (100 rows / 9,271,566 B / 91 md5; nine 10-row QSEE split apps + 4-row cpusys_vm + 6 radio TEE images; 0/100 locals) | DONE — prior-art grammar; decode `[U]` |
+| Redmi_K60_Pro / `wifi` | `docs/devices/xiaomi/Redmi_K60_Pro/wifi.md` (57 rows / 16,534,756 B / 55 md5; 52 uniform 88,792-B bdwlan.eNN + 2x amss20 + 2x regdb + 1 elf; 0/57 locals) | DONE — prior-art grammar; decode `[U]` |
 | Tensor radio-directory inventory | none | NEW |
 | `tz.img` `seg[10]` entropy 6.64 | `research/fleet/tz-image-cross-device.md` §5 — resolved: dense AArch64 code on SDM845/SM8250, identity-string block on FP6; index is generation-specific | DONE |
 
