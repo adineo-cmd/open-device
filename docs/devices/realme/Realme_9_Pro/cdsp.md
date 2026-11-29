@@ -1,0 +1,68 @@
+# Realme_9_Pro — `cdsp` family (12 rows, metadata-only twin proof)
+
+Analysis date: 2026-11-29. Analyst: OC-1 (`100milionseek`), issue
+[#1837](https://github.com/adineo-cmd/open-device/issues/1837).
+
+Gate −1: extends the device-stub pattern; #1504 (OnePlus_8 CDSP QDSP6 PIL)
+and #1522 (8_Pro twin proof) are cited and reused, not rebuilt. Gate 0:
+comment 7251552510, decision **PARTIAL** — 5 exact GitHub code-search queries;
+the only hits are this repo's own generated `site/out/families/cdsp.html`, so
+no external source classifies these rows.
+
+Input: `upstream-contribution/blob-database/coverage-matrix.csv`; local trees
+under `data-fetch/` searched by md5 and filename. Stdlib Python 3 with
+`python3 -I`. Evidence classes `[F]`, `[I]`, `[N]`, `[U]`.
+
+## 1. Census `[F]`
+
+| property | value |
+|---|---|
+| rows | 12 |
+| distinct filenames / md5 | 12 / 12 |
+| total bytes | 3,061,891 |
+| `db_type` | COMPUTE 11 / UNKNOWN 1 (`cdspr.jsn`) |
+| `db_path` | all `realme/oscar/modem/image` |
+
+Rows: `cdsp.mdt` (7,508 B), `cdsp.b00` (468), `b01` (7,040), `b02` (235,928),
+`b03` (106,620), `b04` (1,100), `b05` (2,174,524), `b06` (23,164), `b08`
+(447,492), `b09` (2,712), `b11` (54,932), `cdspr.jsn` (403) `[F]`.
+
+The filename pattern matches OnePlus_8's CDSP stem: `b07`, `b10` and `b12`
+are absent from the matrix `[F]`. In #1504 those gaps were proven to be
+zero-`p_filesz` (BSS-only) program headers on the OnePlus_8 bytes `[F, via
+#1504]`. For Realme_9_Pro no bytes are available, so the same explanation is
+an inference from the identical filename gap, **not** a measured fact
+`[I]`/`[U]`.
+
+## 2. Twin proof `[F]`
+
+Realme_10_Pro has 12 CDSP rows at `realme/luigi/modem/image` with the same
+12 `(filename, size, md5)` triples — 0 triples unique to either device `[F]`.
+Only the path prefix differs (`oscar`→`luigi`) `[F]`. This is the same
+fleet-wide CDSP identity pattern already documented for the OnePlus 8 twins,
+but the md5s themselves differ from the OnePlus payloads, so no cross-family
+byte identity is claimed `[I]`.
+
+## 3. Local payload absence `[N]`
+
+0/12 rows have a matching local payload by md5 in any `data-fetch/` tree
+`[F]`. A filename search finds CDSP payloads only under
+`second-device/instantnoodle/` (OnePlus_8), whose md5s differ `[F]`. The
+`larry/` tree contains only `tree-vendor/bin/cdsprpcd` (an executable, not a
+firmware segment) `[F]`. No payload was fetched and no bytes are committed.
+
+## 4. Honest negatives `[U]`
+
+- No ELF class, ISA, program-header count, digest table or signature claim is
+  made: none of these files was read `[N]`/`[U]`.
+- The zero-filesz explanation for missing `b07`/`b10`/`b12` is `[I]`, not `[F]`.
+- `db_type` values are database tags, not container observations `[I]`.
+- Whether the Realme CDSP payloads exist in an unindexed firmware build is
+  `[U]`.
+
+## 5. Status
+
+`cdsp` on Realme_9_Pro is **present in the corpus**: 12 rows / 12 md5 /
+3,061,891 B, byte-identical to Realme_10_Pro after a path rename. The
+deliverable is the twin proof plus an honest 0/12 local-payload negative;
+all structural explanation stays credited to #1504 as inference only.
