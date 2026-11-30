@@ -261,11 +261,7 @@ breaks are the same record boundaries the split exposes. `[F]`
 - **No chip identity for three of four files.** Only `BCM_174.hcd` names
   `BCM4398B0`; the rest carry a board token (`G5SN_V17_SB3`, `G5SN_V13_SB3`)
   with no chip prefix. I do not infer the chip from the board. `[N]`
-- **The `USI_G5SN` ↔ Pixel_8 wifi suffix link is not made here.** Pixel_8's
-  wifi note (`docs/devices/google/Pixel_8/wifi.md`) establishes a 4398-b0/c0/d0
-  chip-revision selector for the wifi payloads; whether the BT board token
-  `G5SN` selects the same silicon revision is **not** established by these
-  bytes, so I do not claim it. `[N]`
+- **The `USI_G5SN` module string is a vendor-kernel VID grouping, but the BT↔wifi link is not made here.** `GrapheneOS/kernel_pixel` `17-qpr2-muzel` `private/google-modules/wlan/bcmdhd/bcm4398/dhd_custom_cis.c` (2,589 lines) groups `USI_G5SN_9950/9951` under `/* 4398b0 */`, `9953` under `/* 4398c0 */`, and `9955/9957` under `/* 4398d0 */` in `vid_naming_table_4398[]`, and `dhd_get_fw_nvram_names()` builds the wifi `_4398_{b0,c0,d0}` suffix from the same `chip_revs[]` table. That establishes the wifi-side revision grouping as prior art. `[F]` What remains unclaimed is that the BT HCD board tokens `G5SN_V17_SB3` / `G5SN_V13_SB3` in this note are selected by the same OTP VID tuple as the wifi NVRAM/cal suffix; I have not shown that link and the artifacts are different classes. `[N]`
 - **No payload, code or other file is committed.** `[N]`
 
 ## 10. Summary
