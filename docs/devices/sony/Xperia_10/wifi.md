@@ -26,7 +26,7 @@ path:
 
 | component | rows | bytes | `db_type` | subfamily | path |
 |---|---:|---:|---|---|---|
-| `cpp_firmware_v1_*` camera microcode | 11 | 185,920 | `WIFI_GPS_BLUETOOTH` | blank | `sony/kirin/vendor/firmware` |
+| `cpp_firmware_v1_*` camera microcode | 11 | 179,968 | `WIFI_GPS_BLUETOOTH` | blank | `sony/kirin/vendor/firmware` |
 | `bdwlan.bin` + `bdwlanb1.bin` board data | 2 | 38,304 | `WIFI` | `wpss` | `sony/kirin/vendor/etc/wifi` |
 
 The two components share no filename, md5, path, `db_type` or subfamily; the
@@ -49,7 +49,8 @@ family label `wifi` is a corpus bucket, not a claim about either one's function
 | `cpp_firmware_v1_10_0.fw` | 16,384 | `8d08bfdf92db5b1df58af9b6adf61eae` |
 | `cpp_firmware_v1_12_0.fw` | 16,384 | `ef031a3f24f877242621ba695d8dcbd2` |
 
-Total verifies as **10 × 16,384 + 16,128 = 185,920 B** `[F]`. All 11 are
+Total verifies as **10 × 16,384 + 16,128 = 179,968 B** `[F]` (Rule 1: this
+corrects the earlier 185,920 B figure in this file). All 11 are
 `db_type=WIFI_GPS_BLUETOOTH`, `priority=P3`, `interface_documented=n`, blank
 `blob_subfamily`, `isa_identified` and `sha256_if_listed` `[F]`.
 
@@ -74,13 +75,15 @@ It is a platform-level camera payload set, not a Sony-specific one `[I]`.
 | file | bytes | md5 | devices with this md5 |
 |---|---:|---|---:|
 | `bdwlan.bin` | 19,152 | `3e1dc5609b0f7bcdd1e193fbce07a180` | **1** (this device) |
-| `bdwlanb1.bin` | 19,152 | `a4e3c7ee1310d3005bd1a6a015102ec0` | **2** (this device + `Xperia_10_Plus`) |
+| `bdwlanb1.bin` | 19,152 | `a4e3c7ee1310d3005bd1a6a015102ec0` | **1** (this device) |
 
 Both are `db_type=WIFI`, `blob_subfamily=wpss`, at
 `sony/kirin/vendor/etc/wifi` `[F]`. The filename `bdwlan.bin` recurs on 44
-devices but its md5 here is unique; `bdwlanb1.bin` recurs on only two devices,
-both Sony, but even there the md5s differ (`a4e3c7ee…` here vs `43e9d58f…` on
-`Xperia_10_Plus`) `[F]`. So the board data is **device-instance-specific**, the
+devices but its md5 here is unique; `bdwlanb1.bin` also recurs by filename on
+`Xperia_10_Plus`, but the md5s differ (`a4e3c7ee…` here vs `43e9d58f…` there)
+`[F]` (Rule 1: this corrects the earlier "2 devices with this md5" cell and the
+"recurs on only two devices" phrasing — the two devices share the filename,
+not the bytes). So the board data is **device-instance-specific**, the
 opposite sharing behaviour from the 11 CPP rows `[I]`.
 
 `research/fleet/wifi-wpss.md` established that `wpss` is a directory prefix, not
