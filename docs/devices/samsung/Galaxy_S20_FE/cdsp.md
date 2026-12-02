@@ -84,7 +84,7 @@ The split form is non-contiguous (`b07`, `b10` absent) — a real segment-hole p
 | device | codename | SoC (inventory) | cdsp rows | adsp rows | note |
 |---|---|---|---:|---:|---|
 | `Galaxy_S20_FE` | `r8q` | empty (SM8250 by public spec) | 0 | 0 | this doc; #1096 covers adsp packaging gap |
-| `Galaxy_Tab_S7_LTE` | `gts7l` | empty (SM8250/SM8250-AC by public spec) | 0 | 0 | #1144 classifies cdsp as census gap with same OnePlus_8 positive control |
+| `Galaxy_Tab_S7_LTE` | `gts7l` | empty (SM8250/SM8250-AB by public spec) | 0 | 0 | #1144 classifies cdsp as census gap with same OnePlus_8 positive control |
 | `OnePlus_8` | `instantnoodle` | Qualcomm SM8250 Snapdragon 865 | 12 | 22 | positive control (split modem/image) |
 
 Both Samsung SM8250 devices share the same census shape: no modem/image directory, DSP userspace/manifests may exist in vendor packaging, but split DSP firmware files are not exposed as census rows [F, pattern].

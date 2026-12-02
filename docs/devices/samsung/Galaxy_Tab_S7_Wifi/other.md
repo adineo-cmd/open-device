@@ -10,7 +10,7 @@ Inputs: `upstream-contribution/blob-database/coverage-matrix.csv` (33,917 data r
 | fact | value | source |
 |---|---|---|
 | model | Samsung Galaxy Tab S7 Wifi (SM-T970); codename `gts7lwifi` | `device-inventory.csv` [F] |
-| SoC | Qualcomm SM8250-AC Snapdragon 865+ | public spec pages (2026-11-21) [F]; #1150 [F] |
+| SoC | Qualcomm SM8250-AB Snapdragon 865+ | public spec pages (2026-11-21; variant corrected 2026-12-02 in [#1153](https://github.com/adineo-cmd/open-device/issues/1153)) [F]; #1150 [F] |
 | census scope | 26 rows in 6 families; other = 14 rows | coverage-matrix.csv [F] |
 
 ## The 14 rows, grouped [F]

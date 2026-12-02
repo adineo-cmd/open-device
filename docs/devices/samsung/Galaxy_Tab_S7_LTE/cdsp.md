@@ -10,7 +10,7 @@ Inputs: `upstream-contribution/blob-database/coverage-matrix.csv` (33,917 data r
 | fact | value | source |
 |---|---|---|
 | model | Samsung Galaxy Tab S7 LTE (SM-T875); codename `gts7l` | `device-inventory.csv` [F] |
-| SoC | Qualcomm **SM8250-AC Snapdragon 865+**; Adreno 650; Hexagon CDSP present (mainline `sm8250.dtsi:3789`) | public spec pages (2026-11-21) [F]; mainline fetched 2026-11-21 [F]; the device's a650_gmu/a650_sqe gpu rows (#1036-class) corroborate the SoC [F] |
+| SoC | Qualcomm **SM8250-AB Snapdragon 865+**; Adreno 650; Hexagon CDSP present (mainline `sm8250.dtsi:3789`) | public spec pages (2026-11-21, variant corrected 2026-12-02 in [#1153](https://github.com/adineo-cmd/open-device/issues/1153)) [F]; LineageOS wiki gts7l lists SM8250-AB [S, external]; mainline fetched 2026-11-21 [F]; the device's a650_gmu/a650_sqe gpu rows (#1036-class) corroborate the SoC [F] |
 | census scope | 26 rows in 6 families (other 14, boot 5, wifi 3, gpu 2, bt 1, modem 1); 260,387,951 B | coverage-matrix.csv + device-inventory.csv [F] |
 
 ## Census evidence [F]

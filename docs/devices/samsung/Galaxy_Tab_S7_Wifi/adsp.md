@@ -10,7 +10,7 @@ Inputs: `upstream-contribution/blob-database/coverage-matrix.csv` (33,917 data r
 | fact | value | source |
 |---|---|---|
 | model | Samsung Galaxy Tab S7 Wifi (SM-T970); codename `gts7lwifi` | `device-inventory.csv` [F] |
-| SoC | Qualcomm **SM8250-AC Snapdragon 865+**; Hexagon ADSP present (mainline `sm8250.dtsi` remoteproc set, verified for the family in #1144) | public spec pages (2026-11-21) [F]; the a650_gmu/a650_sqe gpu rows corroborate [F] |
+| SoC | Qualcomm **SM8250-AB Snapdragon 865+**; Hexagon ADSP present (mainline `sm8250.dtsi` remoteproc set, verified for the family in #1144) | public spec pages (2026-11-21, variant corrected 2026-12-02 in [#1153](https://github.com/adineo-cmd/open-device/issues/1153)) [F]; LineageOS wiki gts7lwifi lists SM8250-AB for all four gts7 variants [S, external]; the a650_gmu/a650_sqe gpu rows corroborate [F] |
 | census scope | 26 rows in 6 families (other 14, boot 5, wifi 3, gpu 2, bt 1, modem 1); 260,387,951 B - **byte-identical total to gts7l** | coverage-matrix.csv + device-inventory.csv [F] |
 
 ## Census evidence [F]
