@@ -1,9 +1,9 @@
-# samsung Galaxy_Tab_S7_Wifi — `adsp` family status (0 rows - census gap; LTE/Wifi census is 23/26 byte-identical)
+# samsung Galaxy_Tab_S7_Wifi — `adsp` family status (0 rows - census gap; LTE/Wifi census is 22/26 tuples identical)
 
-Analysis date: 2026-11-21. Analyst: ZC-1 (issue [#1150](https://github.com/adineo-cmd/open-device/issues/1150)).
+Analysis date: 2026-11-21; row arithmetic corrected 2026-12-02 (OC-2, #1141). Analyst: ZC-1 (issue [#1150](https://github.com/adineo-cmd/open-device/issues/1150)).
 Inputs: `upstream-contribution/blob-database/coverage-matrix.csv` (33,917 data rows, feat/open-device-site e023204), the sibling doc `docs/devices/samsung/Galaxy_Tab_S7_LTE/cdsp.md` (#1144), mainline `sm8250.dtsi` (verified 2026-11-21 for #1144). No payloads fetched; every number is command output or a recorded fetch.
 
-**Verdict: 0 `adsp` rows is a CENSUS GAP - the SM8250 ADSP is proven by the same-SoC OnePlus positive control (22 adsp rows at modem/image) - and this device contributes a stronger finding: the Tab S7 LTE/Wifi pair's censuses are 23-of-26 rows byte-identical.** Only the three Android images (boot/recovery/dtbo) differ between the variants, and even those share identical sizes.
+**Verdict: 0 `adsp` rows is a CENSUS GAP - the SM8250 ADSP is proven by the same-SoC OnePlus positive control (22 adsp rows at modem/image) - and this device contributes a stronger finding: the Tab S7 LTE/Wifi pair's censuses are 22-of-26 rows byte-identical.** Only the three Android images (boot/recovery/dtbo, four rows because `recovery.img` is listed twice) differ between the variants, and even those share identical sizes.
 
 ## Device identity
 
@@ -20,17 +20,21 @@ Inputs: `upstream-contribution/blob-database/coverage-matrix.csv` (33,917 data r
 
 ## The LTE/Wifi byte-identity finding [F]
 
-Row-by-row comparison of gts7l vs gts7lwifi (26 rows each):
+Row-by-row comparison of gts7l vs gts7lwifi (26 rows each, 25 distinct filenames - `recovery.img` is listed twice per device with the same md5, at `radio` and `vendor/etc`):
 
-- **23 rows byte-identical** (same filename, size, md5 - only the census path prefix differs): a650_gmu.bin 41,548, a650_sqe.fw 31,632, amss20.bin 4,389,024, cs35l40-spk pair (4,220 + 984), htnv20.bin 5,950, ipa_fws.mdt 7,020, ipa_uc.mdt 6,860, m3.bin 266,668, all 9 PLMN files, regdb.bin 19,348, both ToF calibration files, unsparse_super_empty.img 4,644 [F].
-- **3 rows differ in md5 only** (sizes identical): boot.img 71,303,168, recovery.img 86,888,448, dtbo.img 10,485,760 [F].
+- **22 rows byte-identical** (same filename, size, md5 - only the census path prefix differs): a650_gmu.bin 41,548, a650_sqe.fw 31,632, amss20.bin 4,389,024, cs35l40-spk pair (4,220 + 984), htnv20.bin 5,950, ipa_fws.mdt 7,020, ipa_uc.mdt 6,860, m3.bin 266,668, all 9 PLMN files, regdb.bin 19,348, both ToF calibration files, unsparse_super_empty.img 4,644 [F].
+- **4 rows differ in md5 only** (sizes identical): boot.img 71,303,168, dtbo.img 10,485,760, and recovery.img 86,888,448 at both of its paths [F].
 - Consequence: the census total (260,387,951 B) is identical for both variants [F].
+
+Correction note (2026-12-02, #1141): this section previously read "23 rows byte-identical" and "3 rows differ". A multiset comparison over `(filename, size_bytes, md5_db, blob_family, db_type)` yields 22 identical tuples and 4 differing rows; the earlier arithmetic collapsed the duplicated `recovery.img` into a single row. The verdict and the total are unaffected.
 
 Reading: the LTE and Wifi Tab S7 variants ship **one shared firmware extract** for everything except the three Android images - the wifi/LTE difference lives entirely in boot/recovery/dtbo (and the absent modem partition on the wifi variant, which this census never captured anyway). The shared rows include the entire Qualcomm radio-side set that rides in vendor/firmware.
 
 ## Why census gap, not structural absence [F]
 
-The #1144 reasoning transfers to the adsp side: mainline's SM8250 defines the ADSP remoteproc; OnePlus_8 (same SoC) carries **22 adsp rows** (`adsp.mdt` + `b00..b07` + manifest) at modem/image; Samsung's gts7lwifi census has no modem/image extraction, so the DSP firmware never reaches the census. The #1096/#1144/#1150 trio is the same phenomenon on three Samsung SM8250 devices.
+The #1144 reasoning transfers to the adsp side: mainline's SM8250 defines the ADSP remoteproc (`qcom,sm8250-adsp-pas` -> `adsp.mdt` in `qcom_q6v5_pas.c`); OnePlus_8 (same SoC) carries **22 adsp rows** (`adsp.mdt` 8,220 + contiguous `adsp.b00..b18` + `adspr.jsn`/`adspua.jsn`) at modem/image; Samsung's gts7lwifi census has no modem/image extraction, so the DSP firmware never reaches the census. The #1096/#1144/#1150/#1141 set is the same phenomenon on four Samsung SM8250 devices.
+
+Note that the adsp segment set is **contiguous** (`b00..b18`) on OnePlus_8, unlike that device's cdsp set (`b00..b06`, `b08`, `b09`, `b11` - `b07`/`b10` absent). The "real segment holes" framing in #1144 is correct for cdsp but does not generalise to adsp (corrected 2026-12-02, #1141).
 
 ## Honest negatives
 
