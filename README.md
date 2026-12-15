@@ -4,7 +4,7 @@
 
 **Firmware blob research across every device class.**
 
-**[🌐 Website: https://adineo-cmd.github.io/open-device/](https://adineo-cmd.github.io/open-device/)**
+**[🌐 Website: https://zenithal-409.github.io/open-device/](https://zenithal-409.github.io/open-device/)**
 
 This project began as the FSF LibrePhone blob research effort and retains that
 work as its provenance. Its scope is every device class; current coverage
@@ -13,7 +13,7 @@ and MediaTek — with per-file blob data: 33,917 rows across 123 devices. A
 further 122 devices of the 245 inventoried have no blob rows: tablets, TV boxes,
 single-board computers and developer boards are not yet catalogued per file.
 
-[Stars](https://github.com/adineo-cmd/open-device/stargazers) · [Last commit](https://github.com/adineo-cmd/open-device/commits)
+[Stars](https://github.com/zenithal-409/open-device/stargazers) · [Last commit](https://github.com/zenithal-409/open-device/commits)
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Features](#features)
 
@@ -104,7 +104,7 @@ SCOPE.md          legal and ethical boundary
 
 Built with Astro. Run locally with `npm install && npm run dev`; build the static
 site with `npm run build` (output in `dist/`). It is published by GitHub Actions
-to [https://adineo-cmd.github.io/open-device/](https://adineo-cmd.github.io/open-device/).
+to [https://zenithal-409.github.io/open-device/](https://zenithal-409.github.io/open-device/).
 
 Work is decomposed into GitHub device work packages (one sustained package per
 device, plus firmware-fleet and deep-RE packages). Read `docs/ISSUE-WORKFLOW.md`
